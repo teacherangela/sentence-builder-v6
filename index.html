@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Teacher Angela's Sentence Builder!</title>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
     <style>
         :root { 
             --bg-main: #1a1a2e; 
@@ -13,9 +13,9 @@
         }
         
         body { 
-            margin: 0; padding: 0; font-family: 'Fredoka', sans-serif; 
+            margin: 0; padding: 0; font-family: 'Balsamiq Sans', sans-serif; 
             background: var(--bg-main); color: var(--text-light); 
-            overflow: hidden; touch-action: none; 
+            overflow: hidden; 
             -webkit-user-select: none; user-select: none;
             width: 100vw; height: 100vh;
         }
@@ -89,8 +89,25 @@
         
         .top-btns { display: flex; gap: 15px; align-items: center; }
 
-        #settings-modal { display: none; position: fixed; z-index: 6000; inset: 0; background: rgba(0,0,0,0.9); overflow-y: auto; padding: 20px; }
-        .modal-content { background: #fff; color: #333; margin: auto; padding: 30px; border-radius: 20px; max-width: 750px; position: relative; }
+        #settings-modal { 
+            display: none; 
+            position: fixed; 
+            z-index: 6000; 
+            inset: 0; 
+            background: rgba(0,0,0,0.9); 
+            overflow-y: auto; 
+            -webkit-overflow-scrolling: touch;
+        }
+        .modal-content { 
+            background: #fff; 
+            color: #333; 
+            margin: 40px auto; 
+            padding: 30px; 
+            border-radius: 20px; 
+            max-width: 750px; 
+            position: relative; 
+            touch-action: pan-y;
+        }
         
         .close-x {
             position: absolute; top: 15px; right: 20px; font-size: 30px; font-weight: bold;
@@ -98,14 +115,14 @@
         }
         .close-x:hover { color: #333; }
 
-        .btn { padding: 12px 24px; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; margin: 5px; background: #eee; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; font-family: 'Fredoka'; }
+        .btn { padding: 12px 24px; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; margin: 5px; background: #eee; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; font-family: 'Balsamiq Sans', sans-serif; }
         .btn:active { transform: scale(0.95); }
         .toggle-btn { flex: 1; padding: 12px; border: 2px solid #ccc; border-radius: 10px; cursor: pointer; text-align: center; font-weight: bold; }
         .toggle-btn.active { border-color: var(--accent); background: #fff3e0; color: var(--accent); }
         
         .setting-group { margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
         .setting-group p { font-weight: bold; margin-bottom: 8px; }
-        .input-field { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; font-family: 'Fredoka'; margin-top: 5px;}
+        .input-field { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; font-family: 'Balsamiq Sans', sans-serif; margin-top: 5px;}
         
         .round-btn { width: 50px; height: 50px; border-radius: 50%; background: white; border: none; font-size: 24px; cursor: pointer; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: center; }
         .bg-preview { width: 40px; height: 40px; border-radius: 5px; border: 1px solid #ccc; background-size: cover; background-position: center; margin-left: 10px; flex-shrink: 0; }
@@ -122,7 +139,6 @@
         .sentence-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 15px; background: #f5f5f5; padding: 15px; border-radius: 10px; border-left: 5px solid var(--accent); }
         .sentence-row-top { display: flex; align-items: center; gap: 10px; }
         .sentence-row-bottom { display: flex; align-items: center; gap: 10px; margin-top: 5px; }
-        .sentence-row .bg-preview { width: 50px; height: 50px; }
     </style>
 </head>
 <body oncontextmenu="return false;">
@@ -182,6 +198,22 @@
             </div>
 
             <div class="setting-group" style="margin-top: 15px;">
+                <p>Progression Mode:</p>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div style="display: flex; gap: 10px;">
+                        <div class="toggle-btn" id="mode-shared" onclick="setMode('shared')">Shared Pace</div>
+                        <div class="toggle-btn" id="mode-individual" onclick="setMode('individual')">Individual Pace</div>
+                    </div>
+                    <div class="toggle-btn" id="mode-random" onclick="setMode('random')">Random Pace (Different Order)</div>
+                </div>
+                <p style="font-size: 12px; color: #888; font-weight: normal; margin-top: 5px;">
+                    * Shared: Everyone moves forward only when all are finished.<br>
+                    * Individual: Same sentences for all, but you progress at your own speed.<br>
+                    * Random: Every player gets a randomized order of sentences from the bank.
+                </p>
+            </div>
+
+            <div class="setting-group">
                 <p>Main Start Page Background:</p>
                 <div style="display:flex; align-items:center; gap:10px;">
                     <div style="flex:1;">
@@ -242,6 +274,7 @@
         let baseTimer = 60;
         let musicPlaying = false;
         let importSync = true;
+        let progressionMode = 'individual'; 
         let mainBg = localStorage.getItem('teacherAngela_mainBg') || 'background.gif';
         
         let sentenceBank = [
@@ -251,9 +284,9 @@
         ];
         
         let playerConfigs = [
-            { name: "Player 1", bg: "background1.gif", score: 0, currentSentenceIdx: 0, finished: false, frozen: false, timeFinished: 0 },
-            { name: "Player 2", bg: "background2.gif", score: 0, currentSentenceIdx: 0, finished: false, frozen: false, timeFinished: 0 },
-            { name: "Player 3", bg: "background3.gif", score: 0, currentSentenceIdx: 0, finished: false, frozen: false, timeFinished: 0 }
+            { name: "Player 1", bg: "background1.gif", score: 0, currentSentenceIdx: 0, finished: false, frozen: false, timeFinished: 0, sentenceQueue: [] },
+            { name: "Player 2", bg: "background2.gif", score: 0, currentSentenceIdx: 0, finished: false, frozen: false, timeFinished: 0, sentenceQueue: [] },
+            { name: "Player 3", bg: "background3.gif", score: 0, currentSentenceIdx: 0, finished: false, frozen: false, timeFinished: 0, sentenceQueue: [] }
         ];
 
         let activeSentences = [];
@@ -266,11 +299,14 @@
             updateMainBg(mainBg);
             setPlayers(1);
             setSpeed(2);
+            setMode('individual');
             toggleSync(true);
             setupPasteDetection();
             renderSentenceBank();
 
             document.addEventListener('touchmove', function(e) {
+                const modal = document.getElementById('settings-modal');
+                if (modal.style.display === 'block') return;
                 if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
                     e.preventDefault();
                 }
@@ -289,18 +325,22 @@
                 playerCount = 1;
                 gameSpeedLevel = 2;
                 baseTimer = 60;
-                playerConfigs = [
-                    { name: "Player 1", bg: "background1.gif", score: 0, currentSentenceIdx: 0, finished: false, frozen: false, timeFinished: 0 },
-                    { name: "Player 2", bg: "background2.gif", score: 0, currentSentenceIdx: 0, finished: false, frozen: false, timeFinished: 0 },
-                    { name: "Player 3", bg: "background3.gif", score: 0, currentSentenceIdx: 0, finished: false, frozen: false, timeFinished: 0 }
-                ];
+                progressionMode = 'individual';
                 updateMainBg(mainBg);
                 setPlayers(1);
                 setSpeed(2);
+                setMode('individual');
                 renderSentenceBank();
                 document.getElementById('timer-input').value = baseTimer;
                 alert("Settings reset to defaults!");
             }
+        }
+
+        function setMode(m) {
+            progressionMode = m;
+            document.getElementById('mode-shared').classList.toggle('active', m === 'shared');
+            document.getElementById('mode-individual').classList.toggle('active', m === 'individual');
+            document.getElementById('mode-random').classList.toggle('active', m === 'random');
         }
 
         function toggleSync(val) {
@@ -464,6 +504,7 @@
             renderSentenceBank();
             setPlayers(playerCount);
             setSpeed(gameSpeedLevel);
+            setMode(progressionMode);
             document.getElementById('settings-modal').style.display = 'block';
         }
 
@@ -472,8 +513,8 @@
         function applySettingsOnly() {
             baseTimer = parseInt(document.getElementById('timer-input').value) || 60;
             for(let i=0; i < playerCount; i++) {
-                const nameIn = document.getElementById(`name-in-${i}`);
-                if(nameIn) playerConfigs[i].name = nameIn.value || `Player ${i+1}`;
+                const nameIn = document.getElementById('name-in-' + i);
+                if(nameIn) playerConfigs[i].name = nameIn.value || 'Player ' + (i+1);
             }
             closeSettings();
         }
@@ -485,17 +526,36 @@
             const cancelFullScreen = doc.exitFullscreen || doc.mozCancelFullScreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
 
             if (!doc.fullscreenElement && !doc.mozFullScreenElement && !doc.webkitFullscreenElement && !doc.msFullscreenElement) {
-                requestFullScreen.call(docEl);
+                if (requestFullScreen) requestFullScreen.call(docEl);
             } else {
-                cancelFullScreen.call(doc);
+                if (cancelFullScreen) cancelFullScreen.call(doc);
             }
+        }
+
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
         }
 
         function saveAndStart() {
             applySettingsOnly();
             for(let i=0; i < 3; i++) {
-                playerConfigs[i].score = 0; playerConfigs[i].finished = false; playerConfigs[i].frozen = false;
-                playerConfigs[i].currentSentenceIdx = 0; playerConfigs[i].timeFinished = 0;
+                playerConfigs[i].score = 0; 
+                playerConfigs[i].finished = false; 
+                playerConfigs[i].frozen = false;
+                playerConfigs[i].currentSentenceIdx = 0; 
+                playerConfigs[i].timeFinished = 0;
+                
+                if (progressionMode === 'random') {
+                    playerConfigs[i].sentenceQueue = shuffle([...Array(sentenceBank.length).keys()]);
+                } else {
+                    playerConfigs[i].sentenceQueue = [...Array(sentenceBank.length).keys()];
+                }
             }
             document.getElementById('intro-screen').style.display = 'none';
             document.getElementById('result-screen').style.display = 'none';
@@ -536,20 +596,20 @@
         }
 
         function setupPlayerSentence(pIdx) {
-            const sIdx = playerConfigs[pIdx].currentSentenceIdx;
-            if (sIdx >= sentenceBank.length) {
+            const qIdx = playerConfigs[pIdx].currentSentenceIdx;
+            if (qIdx >= playerConfigs[pIdx].sentenceQueue.length) {
                 playerConfigs[pIdx].finished = true;
-                playerConfigs[pIdx].timeFinished = globalTimer; 
+                if(playerConfigs[pIdx].timeFinished === 0) playerConfigs[pIdx].timeFinished = globalTimer; 
                 const overlay = document.getElementById(`overlay-${pIdx}`);
                 if(overlay) overlay.style.display = 'flex';
                 checkIfAllFinished();
                 return;
             }
 
+            const sIdx = playerConfigs[pIdx].sentenceQueue[qIdx];
             const sentenceObj = sentenceBank[sIdx];
             const words = sentenceObj.text.trim().split(/\s+/);
             
-            // Distractor Logic
             let distractors = [];
             if (sentenceObj.distractors && sentenceObj.distractors.trim() !== "") {
                 distractors = sentenceObj.distractors.split(",").map(d => d.trim()).filter(d => d !== "");
@@ -562,7 +622,7 @@
             if(sentenceObj.bg) lane.style.backgroundImage = `url('${sentenceObj.bg}')`;
 
             dock.innerHTML = '';
-            activeSentences[pIdx] = { words: words, currentWordIdx: 0 };
+            activeSentences[pIdx] = { words: words, currentWordIdx: 0, waitingForOthers: false };
 
             let sizeSuffix = playerCount === 1 ? ' size-1' : (playerCount === 2 ? ' size-2' : '');
 
@@ -575,8 +635,6 @@
             });
 
             const speedMult = gameSpeedLevel * 0.8;
-            
-            // Combine real words and distractors
             const allWordsToSpawn = [...words, ...distractors];
 
             allWordsToSpawn.forEach(wordText => {
@@ -620,6 +678,7 @@
         function attachPointerEvents(wObj) {
             const el = wObj.el;
             const lane = document.getElementById(`lane-${wObj.pIdx}`);
+            
             el.addEventListener('pointerdown', (e) => {
                 if(playerConfigs[wObj.pIdx].finished || playerConfigs[wObj.pIdx].frozen) return;
                 wObj.isDragging = true;
@@ -630,6 +689,7 @@
                 wObj.offsetY = e.clientY - rect.top;
                 el.style.zIndex = 1000;
             });
+
             el.addEventListener('pointermove', (e) => {
                 if (wObj.isDragging && e.pointerId === wObj.pointerId) {
                     const laneRect = lane.getBoundingClientRect();
@@ -639,6 +699,7 @@
                     e.preventDefault();
                 }
             });
+
             const stopDrag = (e) => {
                 if (wObj.isDragging && e.pointerId === wObj.pointerId) {
                     wObj.isDragging = false;
@@ -648,6 +709,7 @@
                     checkDrop(wObj);
                 }
             };
+
             el.addEventListener('pointerup', stopDrag);
             el.addEventListener('pointercancel', stopDrag);
         }
@@ -655,6 +717,7 @@
         function checkDrop(wObj) {
             const pIdx = wObj.pIdx;
             const state = activeSentences[pIdx];
+            if(!state || state.waitingForOthers) return;
             const targetWord = state.words[state.currentWordIdx];
             const slot = document.getElementById(`slot-${pIdx}-${state.currentWordIdx}`);
             if(!slot) return;
@@ -671,13 +734,21 @@
                     state.currentWordIdx++;
                     playerConfigs[pIdx].score += 10;
                     updateScoreUI(pIdx);
+                    
                     if (state.currentWordIdx === state.words.length) {
-                        playerConfigs[pIdx].currentSentenceIdx++;
-                        setTimeout(() => {
-                            wordsInPlay.filter(w => w.pIdx === pIdx).forEach(w => w.el.remove());
-                            wordsInPlay = wordsInPlay.filter(w => w.pIdx !== pIdx);
-                            setupPlayerSentence(pIdx);
-                        }, 500);
+                        if (progressionMode === 'shared') {
+                            state.waitingForOthers = true;
+                            document.getElementById(`overlay-${pIdx}`).innerText = "WAITING...";
+                            document.getElementById(`overlay-${pIdx}`).style.display = "flex";
+                            checkSharedProgression();
+                        } else {
+                            playerConfigs[pIdx].currentSentenceIdx++;
+                            setTimeout(() => {
+                                wordsInPlay.filter(w => w.pIdx === pIdx).forEach(w => w.el.remove());
+                                wordsInPlay = wordsInPlay.filter(w => w.pIdx !== pIdx);
+                                setupPlayerSentence(pIdx);
+                            }, 500);
+                        }
                     }
                 } else {
                     document.getElementById('sfx-wrong').play(); 
@@ -691,6 +762,27 @@
             }
         }
 
+        function checkSharedProgression() {
+            let allReady = true;
+            for(let i=0; i < playerCount; i++) {
+                if(!activeSentences[i].waitingForOthers && !playerConfigs[i].finished) allReady = false;
+            }
+            if(allReady) {
+                setTimeout(() => {
+                    for(let i=0; i < playerCount; i++) {
+                        if(!playerConfigs[i].finished) {
+                            playerConfigs[i].currentSentenceIdx++;
+                            document.getElementById(`overlay-${i}`).style.display = "none";
+                            document.getElementById(`overlay-${i}`).innerText = "WELL DONE!";
+                            wordsInPlay.filter(w => w.pIdx === i).forEach(w => w.el.remove());
+                            wordsInPlay = wordsInPlay.filter(w => w.pIdx !== i);
+                            setupPlayerSentence(i);
+                        }
+                    }
+                }, 1000);
+            }
+        }
+
         function updateScoreUI(pIdx) {
             const scoreEl = document.getElementById(`score-${pIdx}`);
             if(scoreEl) scoreEl.innerText = playerConfigs[pIdx].score;
@@ -701,7 +793,7 @@
             timerInterval = setInterval(() => {
                 globalTimer--;
                 for(let i=0; i<playerCount; i++){
-                    const el = document.getElementById(`time-${i}`);
+                    const el = document.getElementById('time-' + i);
                     if(el && !playerConfigs[i].finished) el.innerText = globalTimer + "s";
                 }
                 if(globalTimer <= 0) endGame();
@@ -717,22 +809,14 @@
             clearInterval(timerInterval);
             cancelAnimationFrame(physicsRequest);
 
-            for(let i=0; i<playerCount; i++) {
-                if(!playerConfigs[i].finished) {
-                    playerConfigs[i].timeFinished = 0;
-                }
-            }
-
             const activePlayers = playerConfigs.slice(0, playerCount).sort((a, b) => {
-                if (b.score !== a.score) {
-                    return b.score - a.score;
-                }
+                if (b.score !== a.score) return b.score - a.score;
                 return b.timeFinished - a.timeFinished;
             });
 
             const winner = activePlayers[0];
-            document.getElementById('winner-announcement').innerText = `${winner.name} WINS!`;
-            document.getElementById('final-scores').innerHTML = activePlayers.map(p => `<p>${p.name}: ${p.score} pts</p>`).join('');
+            document.getElementById('winner-announcement').innerText = winner ? winner.name + " WINS!" : "GAME OVER";
+            document.getElementById('final-scores').innerHTML = activePlayers.map(p => '<p>' + p.name + ': ' + p.score + ' pts</p>').join('');
             document.getElementById('game-screen').style.display = 'none';
             document.getElementById('result-screen').style.display = 'flex';
         }
@@ -754,10 +838,10 @@
         function exportData() {
             baseTimer = parseInt(document.getElementById('timer-input').value) || 60;
             for(let i=0; i < playerCount; i++) {
-                const nameIn = document.getElementById(`name-in-${i}`);
-                if(nameIn) playerConfigs[i].name = nameIn.value || `Player ${i+1}`;
+                const nameIn = document.getElementById('name-in-' + i);
+                if(nameIn) playerConfigs[i].name = nameIn.value || 'Player ' + (i+1);
             }
-            const data = { bank: sentenceBank, players: playerCount, speed: gameSpeedLevel, timer: baseTimer, configs: playerConfigs, mainBg: mainBg };
+            const data = { bank: sentenceBank, players: playerCount, speed: gameSpeedLevel, timer: baseTimer, configs: playerConfigs, mainBg: mainBg, mode: progressionMode };
             const blob = new Blob([JSON.stringify(data)], {type: "application/json"});
             const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "SentenceRaceConfig.json"; a.click();
         }
@@ -774,6 +858,7 @@
                         if(data.players) playerCount = data.players;
                         if(data.speed) gameSpeedLevel = data.speed;
                         if(data.timer) baseTimer = data.timer;
+                        if(data.mode) setMode(data.mode);
                         if(data.mainBg) updateMainBg(data.mainBg);
                         if(data.configs) playerConfigs = data.configs;
                         document.getElementById('timer-input').value = baseTimer;
@@ -784,6 +869,7 @@
                         if(data.timer) document.getElementById('timer-input').value = data.timer;
                         if(data.players) setPlayers(data.players);
                         if(data.speed) setSpeed(data.speed);
+                        if(data.mode) setMode(data.mode);
                         alert("Settings loaded. Click 'Save' or 'Play' to apply.");
                     }
                 } catch(err) { alert("Invalid File Format"); }
